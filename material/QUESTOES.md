@@ -138,9 +138,9 @@ ADD 30
 ADD 70             30
 MIN                70
 MAX
-ADD 40             2
+ADD 40             3
 CONTAR 30 50
-REMOVE 30          1
+REMOVE 30          2
 CONTAR 30 50
 ```
 
