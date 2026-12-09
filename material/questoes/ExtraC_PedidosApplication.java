@@ -1,15 +1,14 @@
-package main.java.br.com.edl20262.aplicacoes.ExtraC;
+package br.com.edl20262.aplicacoes.ExtraC;
 
-import java.util.ArrayDeque;
-import java.util.Deque;
-import java.util.Queue;
+import br.com.edl20262.estruturas.FilaEncadeada;
+import br.com.edl20262.estruturas.PilhaEncadeada;
 import java.util.Scanner;
 
 public class ExtraC_PedidosApplication {
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
-        Queue<Integer> fila = new ArrayDeque<>();       // pedidos a processar (FIFO)
-        Deque<Integer> cancelados = new ArrayDeque<>(); // cancelamentos (LIFO)
+        FilaEncadeada<Integer> fila = new FilaEncadeada<>();
+        PilhaEncadeada<Integer> cancelados = new PilhaEncadeada<>();
 
         while (scanner.hasNextLine()) {
             String linha = scanner.nextLine().trim();
@@ -18,20 +17,26 @@ public class ExtraC_PedidosApplication {
 
             String[] partes = linha.split("\\s+");
             switch (partes[0]) {
-                case "PEDIDO" -> fila.offer(Integer.parseInt(partes[1]));
+                case "PEDIDO" -> fila.enfileirar(Integer.parseInt(partes[1]));
                 case "CANCELAR" -> {
                     int id = Integer.parseInt(partes[1]);
-                    if (fila.remove(id)) {         // remove a 1a ocorrencia
-                        cancelados.push(id);       // topo da pilha de cancelados
+                    // A fila nao remove do meio: gira tudo, reinserindo quem nao e o id.
+                    int n = fila.tamanho();
+                    boolean achou = false;
+                    for (int i = 0; i < n; i++) {
+                        int atual = fila.desenfileirar();
+                        if (!achou && atual == id) achou = true;
+                        else fila.enfileirar(atual);
                     }
+                    if (achou) cancelados.empilhar(id);
                 }
                 case "REPROCESSAR" -> {
-                    if (!cancelados.isEmpty()) {
-                        fila.offer(cancelados.pop()); // do topo da pilha p/ o fim da fila
+                    if (!cancelados.estaVazia()) {
+                        fila.enfileirar(cancelados.desempilhar());
                     }
                 }
                 case "PROCESSAR" -> {
-                    System.out.println(fila.isEmpty() ? "VAZIA" : fila.poll());
+                    System.out.println(fila.estaVazia() ? "VAZIA" : fila.desenfileirar());
                 }
             }
         }

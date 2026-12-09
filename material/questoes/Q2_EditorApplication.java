@@ -1,7 +1,6 @@
-package main.java.br.com.edl20262.aplicacoes.Q2;
+package br.com.edl20262.aplicacoes.Q2;
 
-import java.util.ArrayDeque;
-import java.util.Deque;
+import br.com.edl20262.estruturas.PilhaEncadeada;
 import java.util.Scanner;
 
 public class Q2_EditorApplication {
@@ -9,16 +8,16 @@ public class Q2_EditorApplication {
         Scanner scanner = new Scanner(System.in);
         int q = Integer.parseInt(scanner.nextLine().trim());
 
-        Deque<String> pilha = new ArrayDeque<>();
+        PilhaEncadeada<String> pilha = new PilhaEncadeada<>();
         for (int i = 0; i < q; i++) {
             String linha = scanner.nextLine().trim();
             if (linha.startsWith("INSERIR")) {
                 String texto = linha.substring("INSERIR".length()).trim();
-                pilha.push(texto);
+                pilha.empilhar(texto);
             } else if (linha.equals("DESFAZER")) {
-                if (!pilha.isEmpty()) pilha.pop();
+                if (!pilha.estaVazia()) pilha.desempilhar();
             } else if (linha.equals("IMPRIMIR")) {
-                System.out.println(pilha.isEmpty() ? "VAZIO" : pilha.peek());
+                System.out.println(pilha.estaVazia() ? "VAZIO" : pilha.obterTopo());
             }
         }
         scanner.close();

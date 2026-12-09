@@ -1,6 +1,6 @@
-package main.java.br.com.edl20262.aplicacoes.Q1;
+package br.com.edl20262.aplicacoes.Q1;
 
-import main.java.br.com.edl20262.estruturas.Heap;
+import br.com.edl20262.estruturas.Heap;
 import java.util.Scanner;
 
 public class Q1_BolsasApplication {
@@ -19,13 +19,12 @@ public class Q1_BolsasApplication {
             if (piores.size() < k) {
                 piores.offer(c);
             } else if (c.compareTo(piores.peek()) > 0) {
-                // c é melhor que o pior do heap -> substitui
                 piores.poll();
                 piores.offer(c);
             }
         }
 
-        // Extrair e guardar para imprimir em ordem de classificação (melhor primeiro).
+        // Extrai e guarda para imprimir em ordem de classificacao (melhor primeiro).
         Candidato[] selecionados = new Candidato[k];
         for (int i = k - 1; i >= 0; i--) {
             selecionados[i] = piores.poll();

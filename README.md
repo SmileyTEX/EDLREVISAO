@@ -8,5 +8,14 @@ Material de revisão para a prova de Estrutura de Dados (Java).
 - [material/QUESTOES.md](material/QUESTOES.md) - 5 questões de treino (uma por estrutura) com enunciado, exemplo de entrada/saída e raciocínio de escolha.
 - [material/QUESTOES_EXTRAS.md](material/QUESTOES_EXTRAS.md) - **EXTRA**: 3 questões adicionais cobrindo variações de padrão (leitura até FIM, comandos misturados, estruturas combinadas). Complemento das 5 principais, não substitui.
 - [material/questoes/](material/questoes) - soluções Java das 5 questões (compiladas e testadas).
-- [material/estruturas/Heap.java](material/estruturas/Heap.java) - a Heap do professor usada na Q1.
+- [material/estruturas/](material/estruturas) - as estruturas prontas do professor: `Heap`, `PilhaVetor`, `PilhaEncadeada`, `FilaVetor`, `FilaEncadeada`, `DequeVetor`, `ListaEncadeada`, `ArvoreBinaria`, `Arvore`.
 - [material/slides-*.txt](material) - texto extraído dos 3 PDFs dos slides, para busca rápida (Ctrl+F).
+
+Padrão de pacotes (igual ao professor): estruturas em `br.com.edl20262.estruturas`, soluções em `br.com.edl20262.aplicacoes.Qx`.
+
+Para compilar e rodar (JDK 21):
+
+```
+javac -d out material/estruturas/*.java material/questoes/*.java
+java -cp out br.com.edl20262.aplicacoes.Q1.Q1_BolsasApplication
+```

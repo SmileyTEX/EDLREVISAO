@@ -1,4 +1,4 @@
-package main.java.br.com.edl20262.estruturas;
+package br.com.edl20262.estruturas;
 
 import java.util.Comparator;
 import java.util.Objects;

@@ -4,7 +4,7 @@
 >
 > 1. Leitura de eventos até `FIM` (sem N prévio) - como na questão "Ajuste de peça de reposição".
 > 2. Múltiplos tipos de evento misturados (`PUBLICAR`, `RETIRAR`, `INSTALAR`, `AJUSTAR`...) num mesmo loop.
-> 3. Uso de estrutura **fornecida pronta** na pasta `estruturas` (como a `Heap`), em vez de escrever a estrutura dentro da Application.
+> 3. Uso de estruturas **fornecidas prontas** na pasta `estruturas` (`Heap`, `ArvoreBinaria`, `PilhaEncadeada`, `FilaEncadeada`), em vez de escrever a estrutura dentro da Application.
 
 ---
 
@@ -48,7 +48,7 @@ Solução: `questoes/ExtraA_TriagemApplication.java`
 
 **Diferencial deste exercício:** usar a **BST fornecida** na pasta `estruturas` (não escrevê-la na Application), e leitura até FIM.
 
-Solução: `questoes/ExtraB_CatalogoApplication.java` (usa a `ArvoreBinariaBusca` fornecida)
+Solução: `questoes/ExtraB_CatalogoApplication.java` (usa a `ArvoreBinaria` do professor)
 
 ---
 

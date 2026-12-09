@@ -1,6 +1,6 @@
-package main.java.br.com.edl20262.aplicacoes.ExtraA;
+package br.com.edl20262.aplicacoes.ExtraA;
 
-import main.java.br.com.edl20262.estruturas.Heap;
+import br.com.edl20262.estruturas.Heap;
 import java.util.Scanner;
 
 public class ExtraA_TriagemApplication {
@@ -14,7 +14,8 @@ public class ExtraA_TriagemApplication {
             this.senha = senha;
         }
 
-        // Maior gravidade sai primeiro; empate -> menor senha sai primeiro.
+        // Min-heap: o "menor" sai primeiro. Prioritario = maior gravidade;
+        // empate -> menor senha.
         @Override
         public int compareTo(Paciente outro) {
             if (this.gravidade != outro.gravidade)
@@ -25,8 +26,6 @@ public class ExtraA_TriagemApplication {
 
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
-        // Min-heap: a raiz é o paciente "menos prioritário".
-        // Usamos o compareTo acima, que coloca o prioritário como "menor".
         Heap<Paciente> heap = new Heap<>(100000, Comparable::compareTo);
 
         while (scanner.hasNextLine()) {
@@ -36,15 +35,9 @@ public class ExtraA_TriagemApplication {
 
             String[] partes = linha.split("\\s+");
             if (partes[0].equals("CHEGA")) {
-                int gravidade = Integer.parseInt(partes[1]);
-                int senha = Integer.parseInt(partes[2]);
-                heap.offer(new Paciente(gravidade, senha));
+                heap.offer(new Paciente(Integer.parseInt(partes[1]), Integer.parseInt(partes[2])));
             } else if (partes[0].equals("ATENDER")) {
-                if (heap.isEmpty()) {
-                    System.out.println("VAZIA");
-                } else {
-                    System.out.println(heap.poll().senha);
-                }
+                System.out.println(heap.isEmpty() ? "VAZIA" : heap.poll().senha);
             }
         }
         scanner.close();

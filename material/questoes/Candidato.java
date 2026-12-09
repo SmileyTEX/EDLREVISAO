@@ -1,4 +1,4 @@
-package main.java.br.com.edl20262.aplicacoes.Q1;
+package br.com.edl20262.aplicacoes.Q1;
 
 public class Candidato implements Comparable<Candidato> {
     private final int id;

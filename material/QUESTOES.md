@@ -2,7 +2,7 @@
 
 Cada questão segue o padrão do professor: **situação-problema + entrada/saída**, escolher a estrutura adequada da pasta `estruturas` e escrever uma classe de domínio (`Comparable`/comparator) + uma `Application`.
 
-Soluções em `material/questoes/`. Todas compilam com `javac` na raiz `material/`.
+Soluções em `material/questoes/`, todas usando as estruturas prontas da pasta `material/estruturas` (mesmo padrão da prova: estrutura do professor inalterada + classe de domínio + Application).
 
 ---
 
@@ -29,7 +29,7 @@ Entrada            Saída
 
 **Por que Heap?** Precisamos repetidamente extrair o "melhor" candidato — exatamente o papel de uma fila de prioridade. Guarde `(nota, -id)` e use min-heap com comparador invertido, ou um max-heap customizado com desempate.
 
-Solução: `questoes/Q1_BolsasApplication.java` + `questoes/Candidato.java`
+Solução: `questoes/Q1_BolsasApplication.java` + `questoes/Candidato.java` (usa `Heap` do professor)
 
 ---
 
@@ -57,7 +57,7 @@ DESFAZER
 
 **Por que Pilha?** "Desfazer" sempre reverte a ação mais recente — comportamento LIFO.
 
-Solução: `questoes/Q2_EditorApplication.java`
+Solução: `questoes/Q2_EditorApplication.java` (usa `PilhaEncadeada` do professor)
 
 ---
 
@@ -86,7 +86,7 @@ CHAMA
 
 **Por que Fila?** Ordem de chegada dentro de cada categoria — FIFO com duas filas e regra de escolha.
 
-Solução: `questoes/Q3_RUApplication.java`
+Solução: `questoes/Q3_RUApplication.java` (usa `FilaEncadeada` do professor)
 
 ---
 
@@ -115,7 +115,7 @@ PLAY
 
 **Por que Lista Encadeada?** Remoção no meio sem deslocar elementos, e percurso sequencial.
 
-Solução: `questoes/Q4_PlaylistApplication.java` (lista encadeada escrita na própria solução, como a prova costuma fornecer)
+Solução: `questoes/Q4_PlaylistApplication.java` (usa `ListaEncadeada` do professor)
 
 ---
 
@@ -146,5 +146,5 @@ CONTAR 30 50
 
 **Por que Árvore Binária?** Inserção/remoção ordenada com busca eficiente; `CONTAR` explora a propriedade da BST (esquerda < raiz < direita).
 
-Solução: `questoes/Q5_EstoqueApplication.java` (BST escrita na própria solução)
+Solução: `questoes/Q5_EstoqueApplication.java` (usa `ArvoreBinaria` do professor)
 
