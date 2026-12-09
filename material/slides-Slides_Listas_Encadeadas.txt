@@ -1,0 +1,348 @@
+GUIA PARA SALA DE AULA
+Estrutura de Dados:
+Listas Encadeadas
+Compreenda nós, referências e operações em listas simples e
+duplas.
+A próximo
+↓
+B próximo
+↓
+C próximo
+IDEIA-CHAVE
+A ordem depende das ligações entre os nós.
+01
+
+-- 1 of 23 --
+
+ESTRUTURAS DE DADOS - LISTAS ENCADEADAS
+Ao final, você será capaz de construir e explicar listas
+• Identificar dado, nó, referência, início, fim e null.
+• Simular inserções, remoções, buscas e percursos.
+• Implementar listas simples e duplas em Java.
+• Comparar custos e escolher a estrutura adequada.
+• Diagnosticar ligações incorretas e casos-limite.
+02
+
+-- 2 of 23 --
+
+ESTRUTURAS DE DADOS - LISTAS ENCADEADAS
+Uma caça ao tesouro explica o encadeamento
+A vá para C C vá para B B fim
+A ordem física pode ser A, B, C. A ordem lógica continua A, C, B.
+PERGUNTA
+Se a pista de C desaparecer, ainda conseguimos chegar a B partindo de A?
+03
+
+-- 3 of 23 --
+
+ESTRUTURAS DE DADOS - LISTAS ENCADEADAS
+Cada nó reúne um dado e uma ligação
+10 próximo → 20 próximo → 30 próximo
+início
+último próximo = null
+REGRA
+Partimos de início e seguimos próximo até encontrar null.
+04
+
+-- 4 of 23 --
+
+ESTRUTURAS DE DADOS - LISTAS ENCADEADAS
+Sete palavras organizam o raciocínio
+NÓ
+dado + ligação
+INÍCIO
+primeiro nó
+FIM
+último nó
+PRÓXIMO
+nó seguinte
+ANTERIOR
+nó anterior
+NULL
+sem referência
+PERCORRER
+visitar nós
+FALE EM VOZ ALTA
+nó guarda dado; referência liga; percurso visita.
+05
+
+-- 5 of 23 --
+
+ESTRUTURAS DE DADOS - LISTAS ENCADEADAS
+Lista vazia e lista com um nó exigem atenção
+LISTA VAZIA
+início = null
+fim = null
+tamanho = 0
+UM ELEMENTO
+42 próximo
+início e fim apontam para o mesmo nó
+06
+
+-- 6 of 23 --
+
+ESTRUTURAS DE DADOS - LISTAS ENCADEADAS
+Percorrer sem perder o início
+10 próximo → 20 próximo → 30 próximo → null
+atual ← início
+ENQUANTO atual ≠ null
+ESCREVA atual.dado
+atual ← atual.próximo
+FIM-ENQUANTO
+ATENÇÃO
+Use uma referência auxiliar. Não avance o
+próprio início.
+07
+
+-- 7 of 23 --
+
+ESTRUTURAS DE DADOS - LISTAS ENCADEADAS
+Inserir no início preserva o antigo primeiro nó
+ANTES
+10 próximo → 20 próximo
+novo = 5
+5 próximo
+1. novo.próximo recebe início
+2. início recebe novo
+RESULTADO
+5, 10, 20
+08
+
+-- 8 of 23 --
+
+ESTRUTURAS DE DADOS - LISTAS ENCADEADAS
+Inserir no fim usa a referência fim
+10 próximo → 20 próximo → 30 próximo → 40 próximo
+fim antes
+fim depois
+DUAS MUDANÇAS
+fim.próximo recebe novo; fim recebe novo.
+09
+
+-- 9 of 23 --
+
+ESTRUTURAS DE DADOS - LISTAS ENCADEADAS
+Inserir no meio muda duas ligações
+A próximo → B próximo → C próximo X próximo
+novo.próximo = B
+A.próximo = novo
+ORDEM SEGURA
+Primeiro preserve o sucessor. Depois ligue o anterior ao novo nó.
+10
+
+-- 10 of 23 --
+
+ESTRUTURAS DE DADOS - LISTAS ENCADEADAS
+Remover do início atualiza a porta de entrada
+ANTES
+10 próximo → 20 próximo
+DEPOIS
+20 próximo
+início = início.próximo
+CASO ESPECIAL
+Se a lista ficar vazia, fim também recebe null.
+11
+
+-- 11 of 23 --
+
+ESTRUTURAS DE DADOS - LISTAS ENCADEADAS
+Remover do fim é diferente na lista simples
+10 próximo → 20 próximo → 30 próximo
+fim
+O nó 30 não conhece 20. Precisamos percorrer desde início para
+encontrar o penúltimo.
+CUSTO
+O(n) na lista simples.
+12
+
+-- 12 of 23 --
+
+ESTRUTURAS DE DADOS - LISTAS ENCADEADAS
+Pseudocódigo de inserção no início
+ALGORITMO inserirNoInício (valor)
+novo ← novo Nó(valor)
+novo.próximo ← início
+início ← novo
+SE fim = null ENTÃO
+fim ← novo
+FIM - SE
+tamanho ← tamanho + 1
+FIM - ALGORITMO
+1 Criar o nó
+2 Preservar início
+3 Atualizar início
+4 Tratar lista vazia
+13
+
+-- 13 of 23 --
+
+ESTRUTURAS DE DADOS - LISTAS ENCADEADAS
+Pseudocódigo de remoção por posição
+FUNÇÃO remover( posição )
+valide a posição
+SE posição = 0 ENTÃO
+RETORNE removerDoInício ()
+anterior ← nóNaPosição ( posição - 1)
+removido ← anterior.próximo
+anterior.próximo ← removido.próximo
+SE removido = fim ENTÃO fim ← anterior
+tamanho ← tamanho - 1
+RETORNE removido.dado
+FIM - FUNÇÃO
+RACIOCÍNIO
+O anterior passa a apontar para o
+sucessor do nó removido.
+CONFERÊNCIA
+início, fim, tamanho e último.próximo.
+14
+
+-- 14 of 23 --
+
+ESTRUTURAS DE DADOS - LISTAS ENCADEADAS
+Em Java, uma classe interna representa o nó
+public class ListaSimples <T> {
+private static class No<T> {
+T dado;
+No<T> proximo;
+No(T dado) {
+this.dado = dado;
+}
+}
+private No<T> inicio ;
+private No<T> fim ;
+private int tamanho ;
+}
+DADO
+armazena o valor
+PROXIMO
+liga ao nó seguinte
+INÍCIO E FIM
+sustentam a estrutura
+15
+
+-- 15 of 23 --
+
+ESTRUTURAS DE DADOS - LISTAS ENCADEADAS
+Os métodos Java refletem o pseudocódigo
+public void inserirNoInicio (T valor) {
+No<T> novo = new No<>(valor);
+novo.proximo = inicio ;
+inicio = novo;
+if ( fim == null) fim = novo;
+tamanho ++;
+}
+public T removerDoInicio () {
+if ( inicio == null)
+throw new IllegalStateException ("Lista vazia ");
+T valor = inicio.dado ;
+inicio = inicio.proximo ;
+if ( -- tamanho == 0) fim = null;
+return valor;
+}
+LEIA DE CIMA PARA BAIXO
+Cada linha corresponde a uma mudança
+no desenho.
+TESTE OS LIMITES
+Lista vazia e lista com um elemento.
+16
+
+-- 16 of 23 --
+
+ESTRUTURAS DE DADOS - LISTAS ENCADEADAS
+A lista dupla permite caminhar nos dois sentidos
+10 ant. próx. ⇄ 20 ant. próx. ⇄ 30 ant. próx.
+início
+fim
+INVARIANTE
+Se A.próximo aponta para B, então B.anterior aponta para A.
+17
+
+-- 17 of 23 --
+
+ESTRUTURAS DE DADOS - LISTAS ENCADEADAS
+Inserir no meio da lista dupla exige quatro ligações
+A ant. próx. ⇄ B ant. próx. X ant. próx.
+1. X.anterior = A 2. X.próximo = B
+3. A.próximo = X 4. B.anterior = X
+18
+
+-- 18 of 23 --
+
+ESTRUTURAS DE DADOS - LISTAS ENCADEADAS
+Remover do fim custa O(1) na lista dupla
+10 ant. próx. ⇄ 20 ant. próx. ⇄ 30 ant. próx.
+fim = fim.anterior
+fim.próximo = null
+POR QUÊ?
+O último nó conhece diretamente o anterior.
+19
+
+-- 19 of 23 --
+
+ESTRUTURAS DE DADOS - LISTAS ENCADEADAS
+Lista simples e lista dupla fazem escolhas diferentes
+ASPECTO SIMPLES DUPLA
+Referências por nó 1 2
+Percurso para frente dois sentidos
+Memória menor maior
+Remover no fim O(n) O(1)
+Risco perder sucessor inconsistência dupla
+20
+
+-- 20 of 23 --
+
+ESTRUTURAS DE DADOS - LISTAS ENCADEADAS
+A posição ainda exige percurso
+Inserir no início
+O(1)
+Inserir no fim com fim
+O(1)
+Buscar valor
+O(n)
+Obter por posição
+O(n)
+Remover no fim: simples
+O(n)
+Remover no fim: dupla
+O(1)
+21
+
+-- 21 of 23 --
+
+ESTRUTURAS DE DADOS - LISTAS ENCADEADAS
+Erros pequenos quebram o encadeamento
+ERRO
+Sobrescrever antes de preservar
+SINTOMA: Parte da lista desaparece
+ERRO
+Não atualizar fim
+SINTOMA: Estado inconsistente
+ERRO
+Criar uma volta acidental
+SINTOMA: Percurso infinito
+ERRO
+Esquecer a ligação inversa
+SINTOMA: Lista dupla funciona só em um sentido
+22
+
+-- 22 of 23 --
+
+A LISTA ENCADEADA EM UMA FRASE
+Nós formam uma sequência
+porque suas referências
+preservam o caminho.
+primeiro próximo
+↓
+seguinte próximo
+↓
+último próximo
+• Desenhe antes de alterar.
+• Preserve as ligações necessárias.
+• Teste lista vazia e um elemento.
+• Confirme início, fim, tamanho e null.
+PRÓXIMO PASSO
+Implemente, teste casos-limite e explique o código para outra pessoa.
+25
+
+-- 23 of 23 --
+

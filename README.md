@@ -1,5 +1,11 @@
 # EDLREVISAO
 
-Material de revisão para a prova de Estrutura de Dados.
+Material de revisão para a prova de Estrutura de Dados (Java).
 
-- [cheatsheet.md](cheatsheet.md) - guia de consulta com Pilha, Fila, Lista Encadeada, BST, Heap/Priority Queue e 4 exemplos resolvidos no estilo da prova.
+## Pasta `material/`
+
+- [material/GUIA_MASTIGADO.md](material/GUIA_MASTIGADO.md) - guia completo baseado nos slides do professor: tabela de decisão de estrutura, heap (swim/sink/desempate/top-K), lista encadeada (inserção/remoção passo a passo), ABB (percursos, remoção 3 casos, validação), pilha/fila e checklist final.
+- [material/QUESTOES.md](material/QUESTOES.md) - 5 questões de treino (uma por estrutura) com enunciado, exemplo de entrada/saída e raciocínio de escolha.
+- [material/questoes/](material/questoes) - soluções Java das 5 questões (compiladas e testadas).
+- [material/estruturas/Heap.java](material/estruturas/Heap.java) - a Heap do professor usada na Q1.
+- [material/slides-*.txt](material) - texto extraído dos 3 PDFs dos slides, para busca rápida (Ctrl+F).

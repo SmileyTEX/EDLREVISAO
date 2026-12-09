@@ -1,0 +1,640 @@
+Filas de
+prioridade:
+quem sai
+primeiro?
+Estruturas de Dados
+Do vetor não ordenado ao heap binário
+· Implementação e análise em Java
+Estrutura de Dados Lineares
+TADS/IFRN
+André Almeida
+
+-- 1 of 29 --
+
+O que você vai
+saber fazer
+1 	Diferenciar chegada de prioridade
+Entender por que FIFO não atende cenários com urgência.
+2 	Dominar TAD, filas min/max e desempate
+Definir o contrato formal de operações e comparar elementos.
+3 	Comparar as três implementações
+Vetor não ordenado, sequência ordenada e heap binário.
+4 	Simular inserção e remoção no heap
+Executar na mão as operações subir (swim) e descer (sink).
+5 	Implementar e analisar custos em Java
+Usar a classe PriorityQueue e resolver o problema dos K maiores.
+
+-- 2 of 29 --
+
+MOTIVAÇÃO REAL
+Nem sempre quem chegou
+primeiro é atendido primeiro
+Em uma central de suporte técnico, chamados críticos
+ultrapassam solicitações rotineiras. Três clientes enviam
+pedidos em sequência:
+Ordem de Chegada vs. Ordem de Atendimento
+Chegada: 1º Ana (p:1) → 2º Bruno (p:3) → 3º Carla (p:3)
+Atendimento: Bruno (p:3) sai primeiro, seguido por Carla
+(p:3) e por fim Ana (p:1).
+Bruno e Carla empatam na prioridade máxima (3); a ordem de chegada
+desempata entre eles.
+Fig. 1 Fila de suporte com triagem por gravidade do
+chamado.
+
+-- 3 of 29 --
+
+POLÍTICAS DE RETIRADA
+Pilha, fila e fila de prioridade: o que muda é a regra de saída
+Submetendo exatamente a mesma sequência de entrada A, B, C (onde B tem a maior prioridade e A a menor):
+Estrutura 	Regra de saída 	Saída do exemplo
+Pilha (Stack) LIFO: o último elemento a entrar
+é o primeiro a sair. C, B, A
+Fila comum
+(Queue)
+FIFO: o primeiro elemento a
+entrar é o primeiro a sair. A, B, C
+Fila de
+prioridade
+Prioridade: quem vence o critério
+de comparação sai primeiro. B, C, A (B > C > A)
+Na fila de prioridade, o tempo de permanência na estrutura não determina a vez de sair.
+
+-- 4 of 29 --
+
+CONTRATO FORMAL
+Fila de prioridade é um tipo abstrato de dados
+Um TAD define operações e
+comportamentos visíveis
+externamente, separando o o
+que faz do como faz.
+Princípio
+A aplicação depende apenas dos
+métodos da interface. A estrutura interna
+(vetor, lista ou heap) pode ser substituída
+sem alterar o código cliente.
+offer(item) / add(item)
+Insere um novo elemento na fila de prioridade, reposicionando-o conforme
+sua urgência.
+peek()
+Consulta o elemento de maior
+prioridade sem remover. Retorna
+null se vazia.
+poll() / remove()
+Recupera e remove o elemento de
+maior prioridade. Reorganiza a
+estrutura.
+size()
+Retorna a contagem total de
+elementos presentes na fila.
+isEmpty()
+Indica se a estrutura não contém
+nenhum elemento (size == 0).
+
+-- 5 of 29 --
+
+ORIENTAÇÃO DA PRIORIDADE
+Mínimo ou máximo: a mesma estrutura com regra oposta
+Mesma sequência em duas filas separadas: [8, 3, 6, 9]
+Fila de Mínimo (Min-Priority)
+O menor valor tem a maior prioridade.
+Ordem de saída por poll()
+3 → 6 → 8 → 9
+Casos de uso típicos
+Algoritmo de Dijkstra, compressão de Huffman,
+simulação por eventos discretos.
+Fila de Máximo (Max-Priority)
+O maior valor tem a maior prioridade.
+Ordem de saída por poll()
+9 → 8 → 6 → 3
+Casos de uso típicos
+Escalonador de CPU por criticidade, leilões e livro
+de ofertas de compra.
+Entenda como valor o(s) atributo(s) que são usados para determinar a prioridade.
+
+-- 6 of 29 --
+
+CRITÉRIOS COMPOSTOS
+Empate de prioridade exige uma segunda regra
+Quando dois itens possuem a mesma
+chave principal, a ordem não pode ser
+arbitrária nem instável.
+Regra primária: maior nota escolar.
+Regra secundária: menor ID (matrícula
+mais antiga).
+Sem a regra de desempate, implementações podem produzir
+saídas não determinísticas.
+Aluno 	Nota (1ª) 	ID (2ª) 	Ordem Final
+Lucas 	9.5 	108 	1º a sair (maior nota)
+Beatriz 	9.0 	102 	2º a sair (empate nota, menor ID)
+Carlos 	9.0 	115 	3º a sair (empate nota, maior ID)
+Beatriz e Carlos têm nota 9.0; Beatriz vence por ter ID 102 contra 115.
+
+-- 7 of 29 --
+
+CONCEITO
+Heap: uma árvore que mantém o prioritário na raiz
+Heap binário é uma árvore binária completa: os níveis são preenchidos de cima para baixo e, em cada nível, da
+esquerda para a direita.
+3
+5 	4
+8 	9 	7
+raiz = prioritário →
+A regra do heap
+Cada pai vence os seus filhos.
+A raiz é sempre o prioritário.
+Irmãos não têm ordem entre si.
+Quem decide o que significa “vencer”? O comparador, no próximo slide.
+
+-- 8 of 29 --
+
+CONTRATO DE COMPARAÇÃO
+O comparador dá a regra ao processo de priorização
+A estrutura mantém o prioritário pronto; compare(a, b) define quem vem primeiro.
+< 0
+a tem preferência sobre b
+== 0
+empate pela regra
+> 0
+b tem preferência sobre a
+Comparator em Java: máxima com desempate FIFO
+Comparator<Chamado> cmp = (a, b) -> {
+int p = Integer.compare(b.prioridade(), a.prioridade());
+if (p != 0) return p;
+return Long.compare(a.ordem(), b.ordem());
+};
+Maior prioridade primeiro; no empate, menor ordem de chegada. Inverter os argumentos muda de mínimo para máximo.
+
+-- 9 of 29 --
+
+RASTREAMENTO DE ESTADOS
+Simulação: peek e poll em uma fila de mínimo
+1
+Inserção [8, 3, 6]
+Elementos inseridos. O menor valor 3
+ocupa o topo da fila (size = 3).
+2
+peek() → 3
+Lê a raiz sem modificar a fila.
+Estrutura continua intacta (size = 3).
+3
+poll() → 3
+Remove e entrega o 3. O elemento 6
+assume o topo prioritário (size = 2).
+4
+peek() → 6
+Lê o novo menor elemento, agora 6,
+sem removê-lo (size = 2).
+Regra de Ouro
+peek() é idempotente (apenas leitura); poll() consome e reestrutura a fila.
+
+-- 10 of 29 --
+
+2
+Como construir uma
+fila de prioridade?
+Três estruturas de dados concorrentes:
+vetor não ordenado, sequência ordenada e
+heap binário.
+O dilema clássico
+Onde pagar a conta do custo
+temporal: ao inserir ou ao remover?
+Examinaremos o trade-off de complexidade
+assintótica entre as três alternativas.
+
+-- 11 of 29 --
+
+PANORAMA GERAL
+Três caminhos: vetor, sequência ordenada ou heap
+OPÇÃO 1
+Vetor não ordenado
+Inserir: O(1) rápido no fim.
+Remover: O(n) varredura
+completa.
+Filosofia: Preguiçoso na
+entrada, custoso na saída.
+VETOR
+8 	3 	6
+OPÇÃO 2
+Sequência ordenada
+Inserir: O(n) para achar vaga e
+deslocar.
+Remover: O(1) direto na ponta.
+Filosofia: Custoso na entrada,
+instantâneo na saída.
+PRIORITÁRIO NA PONTA
+8 	6 	3
+OPÇÃO 3 (IDEAL)
+Heap binário
+Inserir: O(log n) subida em
+árvore.
+Remover: O(log n) descida em
+árvore.
+Filosofia: Ordem parcial com
+custo balanceado.
+ÁRVORE DE MÍNIMO
+3
+↙ ↘
+8 	6
+
+-- 12 of 29 --
+
+ESTRATÉGIA 1
+Vetor não ordenado: inserir é fácil, remover custa
+Os elementos entram diretamente na
+primeira posição livre do vetor.
+offer(x): escreve em v[size++] → O(1).
+peek() / poll(): varre linearmente os n
+elementos para achar o menor → O(n).
+No poll(), remove o item e fecha o buraco
+copiando o último elemento para a vaga.
+Vetor [8, 3, 6, 9, 5]
+0
+8
+1
+3
+MENOR
+2
+6
+3
+9
+4
+5
+poll() passo a passo:
+1. Varre índices 0 a 4: localiza o 3 no índice 1.
+2. Guarda o 3 para retorno.
+3. Move o último elemento (5) para a posição 1: [8, 5, 6, 9].
+
+-- 13 of 29 --
+
+ESTRATÉGIA 2
+Sequência ordenada: o prioritário já está na ponta
+Mantendo o vetor ordenado do maior
+para o menor, o elemento de menor valor
+fica no fim.
+peek() / poll(): lê ou retira de v[size - 1] →
+O(1).
+offer(4): busca a posição de inserção e
+desloca os elementos menores à direita →
+O(n).
+Antes: [9, 8, 6, 5, 3] (menor no fim; sai em O(1))
+0
+9
+1
+8
+2
+6
+3
+5
+4
+3
+Inserindo 4: desloca o 3 para a direita
+0
+9
+1
+8
+2
+6
+3
+5
+4
+4
+5
+3
+
+-- 14 of 29 --
+
+A ESTRUTURA IDEAL
+O heap binário combina o melhor dos dois
+O heap binário é uma árvore binária
+quase-completa com a propriedade
+do heap.
+Árvore completa: preenchida nível a nível da
+esquerda para a direita.
+Ordem parcial: cada pai é menor ou igual aos
+seus filhos (no heap de mínimo).
+Irmãos não têm ordem entre si: 5 e 4 não
+precisam estar ordenados entre si!
+A raiz sempre contém o elemento prioritário.
+3
+5 	4
+8 	9 	7
+3 ≤ (5, 4); 5 ≤ (8, 9); 4 ≤ 7. Sem ordem imposta entre 5 e 4.
+
+-- 15 of 29 --
+
+REPRESENTAÇÃO COMPACTA
+A árvore mora dentro de um vetor
+Como a árvore é completa, usamos
+aritmética de índices, sem ponteiros nem
+nós encadeados.
+, para	pai(i) = (i − 1)/2 	i > 0
+esquerdo(i) = 2i + 1
+direito(i) = 2i + 2
+Um filho existe se seu índice for
+. Zero overhead de memória
+para ponteiros!
+< tamanho
+ÁRVORE → VETOR DE ARMAZENAMENTO
+[0]
+3
+[1]
+5
+[2]
+4
+[3]
+8
+[4]
+9
+[5]
+7
+Raiz no índice 0. Filhos de 0: índices 1 (valor 5) e 2 (valor 4). Filhos de 1:
+índices 3 (valor 8) e 4 (valor 9). Filho esquerdo de 2: índice 5 (valor 7).
+3
+5 	4
+8 	9 	7
+
+-- 16 of 29 --
+
+PROPRIEDADE ESTRUTURAL
+A invariante: cada pai vence os seus filhos
+Em cada aresta ligando pai e filho, a relação 	deve se manter válida:	compare(pai, filho) ≤ 0
+HEAP DE MÍNIMO
+pai ≤ filhos
+2
+/ \
+4 	3
+Raiz = Menor absoluto da estrutura
+HEAP DE MÁXIMO
+pai ≥ filhos
+9
+/ \
+7 	8
+Raiz = Maior absoluto da estrutura
+
+-- 17 of 29 --
+
+ALGORITMO DE INSERÇÃO
+Inserção: coloca no fim e sobe (swim / up-heap)
+Inserindo 2 no heap de mínimo [3, 7, 5, 9]. Custo proporcional à altura da árvore: O(log n).
+1. Anexar ao final
+Coloca o 2 no índice 4 (filho
+direito de 7). Invariante
+violada (2 < 7).
+3
+7 	5
+9 	2
+[3, 7, 5, 9, 2]
+2. Troca com o pai 7
+2 vence o pai 7 (2 < 7) e sobe
+ao índice 1. Ainda viola a raiz
+(2 < 3).
+3
+2 	5
+9 	7
+[3, 2, 5, 9, 7]
+3. Troca com a raiz 3
+2 vence a raiz 3 (2 < 3), atinge
+o índice 0 e o processo
+termina.
+2
+3 	5
+9 	7
+[2, 3, 5, 9, 7]
+Critério de parada: a subida cessa quando o item não vence mais o pai, ou quando atinge a raiz (índice 0).
+
+-- 18 of 29 --
+
+ALGORITMO DE REMOÇÃO
+Remoção: tira a raiz, põe o último no topo e desce (sink)
+Executando poll() em [2, 4, 3, 8, 6]. Devolve 2 e reorganiza: custo O(log n).
+1. Substituição do topo
+Guarda 2. Move o último
+elemento (6) para a raiz [0].
+Reduz tamanho.
+6
+4 	3
+8
+[6, 4, 3, 8]
+2. Escolher o melhor filho
+Filhos de 6: esq=4, dir=3. O
+menor entre eles é 3. 3 vence o
+pai 6.
+6
+4 	3
+8
+[6, 4, 3, 8]
+3. Troca e término
+Troca 6 com 3. O nó 6 no índice 2
+não tem mais filhos. Fim!
+3
+4 	6
+8
+[3, 4, 6, 8]
+Regra crítica: compare com o filho de maior preferência (o menor no min-heap) e troque somente se ele vencer
+o pai.
+
+-- 19 of 29 --
+
+ALGORITMOS FUNDAMENTAIS
+Subir e descer em pseudocódigo
+Subida (swim / shift-up)
+i = posição do novo item
+ENQUANTO i > 0:
+pai = (i - 1) / 2
+SE item não vence pai: PARE
+trocar(i, pai)
+i = pai
+Descida (sink / shift-down)
+ENQUANTO 2*i + 1 < tamanho:
+esq = 2*i + 1; dir = esq + 1
+melhor = filho existente que vence
+SE melhor não vence pai: PARE
+trocar(i, melhor)
+i = melhor
+
+-- 20 of 29 --
+
+ROBUSTEZ DE SOFTWARE
+Casos de borda que quebram implementações
+Fila vazia
+peek() e poll() retornam null; nunca acesse
+vetor[0]. Outros contratos podem lançar
+NoSuchElementException.
+Único elemento
+Ao remover o único item, não desça: decremente
+o tamanho e limpe a posição zero, liberando a
+raiz para o garbage collector.
+Capacidade cheia
+Em vetor estático, offer() lança exceção para
+evitar estourar o array. Em vetor dinâmico,
+duplique com Arrays.copyOf, em O(n)
+amortizado.
+Elementos null
+Não aceite null: compare(a, b) pode lançar
+NullPointerException. Rejeite na entrada com
+Objects.requireNonNull.
+
+-- 21 of 29 --
+
+HEAP EM CÓDIGO
+Heap manual em Java
+EXEMPLO DE USO
+Heap<Integer> h =
+new Heap<>(10, Integer::compare);
+h.offer(8);
+h.offer(3);
+System.out.println(h.poll()); // 3
+peek() só lê a raiz v[0], em O(1).
+O COMPARADOR DECIDE
+Na subida (offer):
+"O novo item inserido vence o
+seu pai?"
+Na descida (poll):
+"Qual dos dois filhos vence, e ele
+tem preferência sobre o pai atual?"
+
+-- 22 of 29 --
+
+BIBLIOTECA PADRÃO
+PriorityQueue: a versão pronta da biblioteca Java
+A classe java.util.PriorityQueue<E> é uma
+implementação de heap binário sobre vetor
+redimensionável.
+Por padrão é um Min-Heap: usa a ordem natural
+(Comparable).
+Para Max-Heap: passe Collections.reverseOrder()
+ou um Comparator customizado.
+Não é thread-safe (para concorrência use
+PriorityBlockingQueue).
+Cuidado com Armadilhas!
+Iterador NÃO sai ordenado: fazer for (Item x : pq)
+percorre a árvore nível a nível no vetor, não em
+ordem de prioridade. Para processar em ordem,
+sempre chame poll() até esvaziar.
+Empates não garantem FIFO: elementos com a
+mesma chave podem sair em qualquer ordem
+caso um desempate explícito não seja
+programado.
+
+-- 23 of 29 --
+
+COMPARAÇÃO ASSINTÓTICA
+Qual implementação escolher? O heap equilibra os custos
+Resumo comparativo de complexidade temporal no pior caso para n elementos:
+Operação 	Vetor Não Ordenado 	Sequência Ordenada 	Heap Binário
+Consultar prioritário (peek) 	O(n) 	O(1) 	O(1)
+Inserir (offer) 	O(1) 	O(n) 	O(log n)
+Remover prioritário (poll) 	O(n) 	O(1) 	O(log n)
+Buscar elemento arbitrário 	O(n) 	O(n) 	O(n)
+Construir com n inserções 	O(n) 	O(n²) 	O(n log n)*
+A altura de um heap de tamanho n é sempre ⌊log₂ n⌋. *Com o algoritmo bottom-up de Floyd (heapify), a construção pode ser feita em O(n).
+
+-- 24 of 29 --
+
+PADRÃO DE PROJETO COM HEAP
+Aplicação: os K maiores valores com um heap de mínimo
+Para encontrar os K maiores números em um
+fluxo de milhões de elementos, usamos
+contra-intuitivamente um Heap de MÍNIMO
+de tamanho fixo K:
+A raiz do min-heap guarda o menor entre os K
+maiores já vistos.
+Para cada novo número x: se x > heap.peek(),
+removemos a raiz e inserimos x.
+Uso de memória: apenas O(K) em vez de guardar
+todo o conjunto de dados!
+Simulação com K = 3
+Fluxo: 10, 2, 8, 15, 7, 20...
+1. Entram 10, 2, 8 → Min-heap: [2, 10, 8]
+2. Chega 15: 15 > 2 → remove 2, insere 15 → [8, 10,
+15]
+3. Chega 7: 7 < 8 → descarta 7 → [8, 10, 15]
+4. Chega 20: 20 > 8 → remove 8, insere 20 → [10,
+20, 15]
+Ao final, o heap contém exatamente os 3 maiores: 10, 15 e 20!
+
+-- 25 of 29 --
+
+ALGORITMO GULOSO
+Aplicação: unir arquivos pelo menor custo
+Fundamento da Codificação de Huffman:
+para unir múltiplos blocos com custo
+proporcional à soma de seus tamanhos,
+una sempre os dois menores.
+Arquivos iniciais: [2, 3, 4, 6]
+1ª união: 2 + 3 = 5 (custo: 5) → heap: [4, 5, 6]
+2ª união: 4 + 5 = 9 (custo: 9) → heap: [6, 9]
+3ª união: 6 + 9 = 15 (custo: 15) → heap: [15]
+Custo Total: 5 + 9 + 15 = 29
+Total = 15
+/ \
+6 	Soma = 9
+/ \
+4 	Soma = 5
+/ \
+2 	3
+Os menores blocos (2 e 3) participam de mais fusões; os
+maiores (6) ficam perto da raiz.
+
+-- 26 of 29 --
+
+SIMULAÇÃO DINÂMICA
+Aplicação: pedidos que chegam ao longo do tempo
+REGRA DE CHEGADA
+Apenas disponíveis
+Antes de escolher, insira todos
+os pedidos com
+. Pedidos
+futuros não competem no
+heap.
+chegada ≤ tempo atual
+AVANÇO TEMPORAL
+Salto no tempo
+Se a fila está vazia, avance o
+relógio até a próxima chegada.
+NÃO-PREEMPTIVO
+Execução atômica
+Um serviço iniciado segue até
+o fim, mesmo que chegue
+alguém mais urgente.
+Armadilha de atualização: alterar a prioridade de um objeto dentro do heap não reorganiza a estrutura
+automaticamente! A solução é inserir uma nova versão do objeto e ignorar versões antigas obsoletas ao retirá-
+las com poll().
+
+-- 27 of 29 --
+
+FIXAÇÃO EM AULA
+Pratique na mão
+Pegue papel e caneta. Resolva os três desafios aplicando as propriedades aprendidas:
+1 	Exercício 1: Inserção
+Insira 2 no min-heap [3, 7, 5, 9]. Desenhe a árvore e o vetor final.
+2 	Exercício 2: Remoção
+Execute poll() no min-heap [2, 4, 3, 8, 6]. Mostre a troca da raiz, a descida (sink) e o vetor
+final.
+3 	Exercício 3: Desempate
+Em Java, defina a comparação para um vestibular: maior nota primeiro; em empate, menor
+ID.
+
+-- 28 of 29 --
+
+RESPOSTAS & SÍNTESE
+Gabarito e o que levar da aula
+1 	Exercício 1: 2 entra no fim, troca com 7 e depois com 3 → [2, 3, 5, 9, 7].
+2 	Exercício 2: Devolve 2. 6 sobe para raiz, compara com filhos 4 e 3,
+desce trocando com 3 → [3, 4, 6, 8].
+3 	Exercício 3: nota decrescente, id crescente.
+SÍNTESE CONCEITUAL
+Fila de prioridade é um contrato (TAD), não
+uma estrutura física.
+Vetor não ordenado e sequência ordenada
+trocam custos entre inserir e remover: O(1) e
+O(n).
+Heap binário equilibra os dois em O(log n),
+com ordem parcial em um vetor sem
+ponteiros.
+Justifique a regra e confira a invariante
+Como transformar um vetor desordenado em
+heap em tempo linear O(n)? (Algoritmo de Floyd)
+
+-- 29 of 29 --
+

@@ -1,0 +1,852 @@
+Estruturas de Dados · Java
+Árvores
+Binárias
+Conceitos e operações em Java
+Cada nó abre até dois caminhos: um à
+esquerda e outro à direita.
+Vamos reconhecer a estrutura, percorrê-la e
+modificar suas ligações.
+40
+20 	60
+10 	30 	50 	70
+esquerda 	direita
+
+-- 1 of 44 --
+
+Objetivos da aula
+Do desenho às
+referências em Java
+Ao final, você deve conseguir
+explicar a estrutura e simular suas
+operações antes de escrever o
+código.
+Pré-requisitos: classes, referências, vetores, laços
+e condicionais.
+Reconhecer a estrutura
+Identificar nós, ligações e subárvores, distinguindo raiz, filhos
+e folhas.
+Simular os caminhos
+Prever percursos e operações de busca, explicando cada
+decisão.
+Construir sem coleções prontas
+Implementar a árvore e a fila auxiliar em Java com classes
+próprias e vetores.
+2
+
+-- 2 of 44 --
+
+Estrutura · decisões
+Cada pergunta abre até dois caminhos
+A posição do filho tem significado. Uma resposta final ocupa uma folha.
+Eletrônico?
+Usa bateria? 	É de papel?
+Celular 	Televisor 	Livro 	Cadeira
+Sim 	Não
+Sim 	Não 	Sim 	Não
+Esta é uma árvore de decisões, sem ordenação numérica.
+3
+
+-- 3 of 44 --
+
+Estrutura · vocabulário
+Raiz, filhos e folhas
+40
+20 	60
+10 	30 	50 	70
+subárvore esquerda
+Uma entrada
+A raiz é 40 e não tem pai.
+Até dois filhos
+Os filhos de 20 são 10 e 30. Os nós 20
+e 60 são irmãos.
+Sem descendentes
+As folhas são 10, 30, 50 e 70.
+O pai de 50 é 60. A subárvore esquerda contém 20,
+10 e 30.
+4
+
+-- 4 of 44 --
+
+Estrutura · medidas
+Profundidade e altura contam arestas
+40
+20 	60
+10 	30 	50 	70
+0
+1
+2
+Da raiz até o nó
+A raiz tem profundidade 0. O caminho
+40 → 20 → 30 dá profundidade 2 ao
+nó 30.
+Do nó até uma folha
+A altura considera o maior caminho
+para baixo. Uma folha tem altura 0;
+esta árvore tem altura 2.
+Convenção deste material: árvore vazia tem altura
+−1.
+5
+
+-- 5 of 44 --
+
+Estrutura · forma
+Menos nós não significa menor altura
+Árvore curta
+4
+2 	6
+1 	3 	5 	7
+7 nós, altura 2. As folhas estão na mesma
+profundidade.
+Árvore em cadeia
+1
+2
+3
+4
+4 nós, altura 3. Um caminho longo aumenta o trabalho
+de busca.
+6
+
+-- 6 of 44 --
+
+ABB · invariante
+A ordenação vale para toda a
+subárvore
+40
+20 	60
+10 	30 	50 	70
+menores que 40 	maiores que 40
+Árvore binária de busca
+Todas as chaves da esquerda são
+menores que a chave do nó. Todas as
+chaves da direita são maiores.
+A regra se repete em cada subárvore,
+não apenas entre pai e filhos
+imediatos.
+Neste material, as chaves são distintas: a inserção
+rejeita duplicatas.
+7
+
+-- 7 of 44 --
+
+ABB · contraexemplo
+45 respeita o pai, mas viola o
+ancestral
+40
+20 	60
+45
+toda esta região deve ser menor que 40
+45 é maior que seu pai 20, portanto a
+ligação à direita parece correta.
+Mas 45 está na subárvore esquerda de
+40. Ele também deveria ser menor
+que 40.
+A estrutura não é uma ABB
+válida.
+Uma posição válida para 45 seria à esquerda de 60.
+8
+
+-- 8 of 44 --
+
+Java · representação
+Nós guardam valores e referências
+Dentro da classe Arvore
+static class No {
+int valor;
+No esq, dir;
+No(int valor) {
+this.valor = valor;
+}
+}
+No raiz = new No(40);
+raiz.esq = new No(20);
+raiz.dir = new No(60);
+Referências, não cópias
+esq e dir apontam para outros objetos
+No .
+new cria o nó; a atribuição faz a ligação.
+A entrada da árvore
+raiz guarda a primeira referência. null
+significa ausência de filho; na árvore vazia,
+raiz == null .
+9
+
+-- 9 of 44 --
+
+Recursão · caso base e combinação
+Contar nós é contar duas árvores menores
+Arvore.java · contar
+int contar(No n) {
+if (n == null) return 0;
+return 1 + contar(n.esq)
++ contar(n.dir);
+}
+Parar
+Uma árvore vazia tem 0 nós. O caso base
+encerra a chamada.
+Combinar
+Conte a esquerda, conte a direita e
+acrescente 1 pelo nó atual.
+O mesmo método funciona para a árvore
+inteira e para qualquer subárvore.
+As chamadas pendentes ficam na pilha da linguagem, sem usar uma coleção Stack .
+10
+
+-- 10 of 44 --
+
+Recursão · retorno
+O pai combina os resultados dos filhos
+40
+20 	60
+10 	30 	50 	70
+↑ retorna 1 	↑ retorna 1
+↑ retorna 3
+contar(10) devolve 1.
+contar(30) também devolve 1.
+contar(20) = 1 + 1 + 1 = 3
+Uma folha chama a função com dois filhos
+null . Cada chamada devolve 0.
+Complete: contar(60) devolve 3 e contar(40) devolve 7.
+11
+
+-- 11 of 44 --
+
+Percursos · profundidade
+Pré-ordem visita o pai antes dos filhos
+40
+20 	60
+10 	30 	50 	70
+visita primeiro
+depois, toda a esquerda 	por fim, a direita
+Nó → esquerda → direita
+Trecho após testar n != null
+visitar(n);
+pre(n.esq);
+pre(n.dir);
+Complete a subárvore esquerda antes de
+iniciar a direita.
+40 → 20 → 10 → 30 → 60 → 50 → 70
+12
+
+-- 12 of 44 --
+
+Percursos · profundidade
+Em ordem visita o nó entre as subárvores
+40
+20 	60
+10 	30 	50 	70
+40 espera toda a esquerda
+Esquerda → nó → direita
+Trecho após testar n != null
+em(n.esq);
+visitar(n);
+em(n.dir);
+Na ABB válida, as chaves aparecem em
+ordem crescente.
+10 → 20 → 30 → 40 → 50 → 60 → 70
+13
+
+-- 13 of 44 --
+
+Percursos · profundidade
+Pós-ordem visita os filhos antes do pai
+40
+20 	60
+10 	30 	50 	70
+raiz visitada por último
+10 e 30 antes de 20 	50 e 70 antes de 60
+Esquerda → direita → nó
+Trecho após testar n != null
+pos(n.esq);
+pos(n.dir);
+visitar(n);
+Os filhos terminam antes da visita ao pai. A
+raiz é o último valor.
+10 → 30 → 20 → 50 → 70 → 60 → 40
+14
+
+-- 14 of 44 --
+
+Atividade no papel
+Insira 8, 3, 10, 1 e 6
+Use a regra da ABB e mantenha a ordem de inserção.
+Desenhe
+Mostre a raiz e as
+ligações à esquerda
+e à direita.
+Percorra
+Escreva as
+sequências PRE, EM e
+POS.
+Explique
+Diga onde a visita
+ocorre em cada
+percurso.
+Todos os percursos visitam os mesmos cinco nós. O que muda é a ordem.
+
+-- 15 of 44 --
+
+Percursos · níveis
+Em largura, termine um nível por vez
+40
+20 	60
+10 	30 	50 	70
+raiz
+filhos →
+netos →
+Primeiro a raiz
+Depois os filhos. Depois os netos.
+Dentro de cada nível, avance da
+esquerda para a direita.
+Uma fila mantém a ordem
+Os nós descobertos aguardam sua
+vez. Quem entrou primeiro é visitado
+primeiro.
+40 20 60 10 30 50 70
+16
+
+-- 16 of 44 --
+
+Largura · estado da fila
+A fila mostra quem ainda aguarda
+Retire o primeiro nó, visite-o e acrescente seus filhos no fim.
+Momento 	Nó retirado 	Fila do início para o fim
+Início 	— 	[40]
+Após visitar 40 	40 	[20, 60]
+Após visitar 20 	20 	[60, 10, 30]
+Após visitar 60 	60 	[10, 30, 50, 70]
+O próximo a sair é 10. Os colchetes não mostram os nós já visitados.
+17
+
+-- 17 of 44 --
+
+Java · fila manual
+Largura com vetor próprio
+Trecho dentro de um método de percurso
+if (raiz == null) return;
+int tamanho = contar(raiz);
+No[] fila = new No[tamanho];
+int inicio = 0, fim = 0;
+fila[fim++] = raiz;
+while (inicio < fim) {
+No n = fila[inicio++];
+visitar(n);
+if (n.esq != null)
+fila[fim++] = n.esq;
+if (n.dir != null)
+fila[fim++] = n.dir;
+}
+Dois índices
+inicio aponta para o próximo nó a
+retirar. fim aponta para a próxima
+posição livre.
+Capacidade suficiente
+Cada nó entra uma única vez. O vetor
+reserva o número total de nós.
+O teste inicial trata a árvore vazia. visitar(n)
+representa a ação executada em cada nó.
+18
+
+-- 18 of 44 --
+
+Busca · chave existente
+Buscar 50 segue um único caminho
+40
+20 	60
+10 	30 	50 	70
+encontrou
+50 > 40: siga à direita.	1.
+50 < 60: siga à esquerda.	2.
+50 = 50: encontrou.	3.
+Foram comparados três nós. A invariante da
+ABB permite ignorar as outras subárvores.
+19
+
+-- 19 of 44 --
+
+Busca · chave ausente
+Buscar 55 termina em uma referência
+vazia
+40
+20 	60
+10 	30 	50 	70
+null
+55 > 40: direita.
+55 < 60: esquerda.
+55 > 50: direita.
+O filho direito de 50 é null.
+Resultado: não encontrou.
+Não use zero como ausência: zero pode ser uma
+chave válida. Um retorno booleano indica presença.
+20
+
+-- 20 of 44 --
+
+Inserção de 25 · comparação inicial
+25 é menor que 40: siga à esquerda
+40
+20 	60
+10 	30 	50 	70
+25 < 40
+A busca por uma posição continua na
+subárvore esquerda.
+Os nós existentes não se movem.
+Ainda não criamos uma ligação.
+25 não pode entrar na direita de 40, pois violaria a
+regra da ABB.
+21
+
+-- 21 of 44 --
+
+Inserção de 25 · próximas comparações
+Depois de 20, avance até 30
+40
+20 	60
+10 	30 	50 	70
+null
+25 > 20
+A posição fica na direita de 20.
+25 < 30
+Siga à esquerda de 30. Esse filho está
+vazio.
+A chave respeita todos os ancestrais: é maior que 20
+e menor que 30 e 40.
+22
+
+-- 22 of 44 --
+
+Inserção de 25 · nova ligação
+25 entra como filho esquerdo de 30
+40
+20 	60
+10 	30 	50 	70
+25
+Crie o nó 25 e faça a ligação na referência
+vazia.
+n aponta para o nó 30
+n.esq = new No(25);
+Os demais nós permanecem. O novo nó tem
+profundidade 3 e a árvore passa a ter altura
+3.
+23
+
+-- 23 of 44 --
+
+Inserção · efeito da ordem
+Uma sequência crescente produz uma
+cadeia
+1
+2
+3
+4
+direita
+direita
+direita
+Inserir 1, 2, 3 e 4 nessa ordem faz
+cada nova chave seguir à direita das
+anteriores.
+4 nós, altura 3.
+Uma ABB simples não se equilibra
+sozinha. Uma sequência ordenada
+pode levar a buscas de custo 	.	O(n)
+AVL e rubro-negras acrescentam mecanismos de
+equilíbrio, fora desta implementação.
+24
+
+-- 24 of 44 --
+
+Inserção · contrato
+Declare o que acontece em cada situação
+Neste material, a ABB armazena chaves distintas e rejeita duplicatas.
+Árvore vazia
+O novo nó vira a raiz, pois
+ainda não existe uma entrada
+para a árvore.
+Posição vazia
+Crie o nó e ligue-o ao pai, no
+lado definido pelas
+comparações.
+Chave repetida
+Retorne false e mantenha a
+estrutura sem alterações.
+Nenhuma coleção pronta é necessária. Classes próprias e referências representam toda a estrutura.
+25
+
+-- 25 of 44 --
+
+Remoção · nenhum filho
+Remover uma folha apaga uma ligação
+40
+20 	60
+30 	50 	70	null
+10 removido
+Remover 10
+O filho esquerdo de 20 passa a null .
+Nenhum descendente precisa ser
+promovido, porque 10 é uma folha.
+Se a árvore tiver apenas a raiz, remover essa folha
+deixa raiz == null .
+26
+
+-- 26 of 44 --
+
+Remoção · um filho
+O único filho assume a ligação com o pai
+Antes de remover 20
+40
+20 	60
+30
+40 liga à esquerda em 20, e 20 à direita em 30.
+Depois
+40
+30 	60
+40.esq aponta diretamente para 30
+O nó 30 é promovido. O nó 60 permanece.
+27
+
+-- 27 of 44 --
+
+Remoção · dois filhos · localizar
+O sucessor é o menor nó da direita
+40
+20 	60
+10 	30 	50 	70
+sucessor
+Remover 40
+Entre na subárvore direita,
+começando em 60.
+Caminhe à esquerda até não existir
+outro filho esquerdo. Chegamos a 50.
+50 é o sucessor.
+Ele é maior que todas as chaves da esquerda e não
+supera as demais chaves da direita.
+28
+
+-- 28 of 44 --
+
+Remoção · dois filhos · estado intermediário
+Copiar a chave ainda não termina a
+remoção
+50*
+20 	60
+10 	30 	50 	70
+chave copiada
+original ainda presente
+Copie 50 para o nó que guardava 40.
+Ainda falta remover o 50 original da
+subárvore direita.
+Este é um estado
+intermediário.
+O asterisco marca a chave recém-copiada; não
+representa outra chave numérica.
+29
+
+-- 29 of 44 --
+
+Remoção · dois filhos · resultado
+Remover o sucessor restaura a ABB
+50
+20 	60
+10 	30 	70null
+em ordem: 10 20 30 50 60 70
+O 50 original sai da esquerda de 60. A
+raiz guarda 50.
+A propriedade de ABB está
+preservada.
+O sucessor não tem filho esquerdo. Se
+tiver filho direito, esse filho deve ser
+promovido.
+Neste exemplo, o sucessor era uma folha.
+30
+
+-- 30 of 44 --
+
+Java · remoção
+Guarde a nova raiz devolvida pela função
+Trechos ilustrativos, não uma função completa
+// No nó encontrado:
+if (n.esq == null) return n.dir;
+if (n.dir == null) return n.esq;
+// Ao descer, guarde o retorno:
+n.esq = remover(n.esq, valor);
+// ou
+n.dir = remover(n.dir, valor);
+// Na árvore inteira:
+raiz = remover(raiz, valor);
+Um retorno estrutural
+A função devolve a nova raiz da
+subárvore, que pode ser um filho ou
+null .
+Uma atribuição indispensável
+O chamador atualiza a ligação. Isso vale
+tanto para os filhos quanto para a raiz
+da árvore inteira.
+31
+
+-- 31 of 44 --
+
+Recursão · altura
+Calcule a altura de baixo para cima
+Arvore.java · altura em arestas
+int altura(No n) {
+if (n == null) return -1;
+int esquerda = altura(n.esq);
+int direita = altura(n.dir);
+return 1 + Math.max(esquerda, direita);
+}
+O pai usa o maior resultado dos filhos e
+acrescenta uma aresta.
+Subárvore 	Retorno
+Vazia 	−1
+Folha 	0
+Pai de uma folha 	1
+A função visita toda a árvore: custo 	, mesmo quando a busca de uma chave segue um único caminho.	O(n)
+32
+
+-- 32 of 44 --
+
+Análise · tempo e espaço
+O custo de um caminho depende da altura
+n é a quantidade de nós; h é a altura em arestas.
+Operação ou condição 	Custo 	O que determina o trabalho
+Busca, inserção e remoção 	O(h + 1) 	Seguem caminhos na ABB.
+Altura O(log n) 	O(log n) 	Os caminhos permanecem curtos.
+Árvore em cadeia 	O(n) 	O caminho pode passar por todos os nós.
+Percursos e cálculo da altura 	O(n) 	Visitam a árvore inteira.
+A árvore ocupa 	; a recursão usa 	chamadas pendentes; o vetor da largura reserva 	.	O(n) 	O(h + 1) 	O(n)
+33
+
+-- 33 of 44 --
+
+Validação · limites herdados
+O nó herda restrições de todos os
+ancestrais
+40
+20 	60
+45
+teto = 40 	piso = 40
+deveria valer: 20 < chave < 40
+Em cada nó, verifique:
+piso < chave < teto
+A esquerda recebe teto igual à chave
+atual. A direita recebe piso igual à
+chave atual.
+45 herda piso 20 e teto 40. Por isso,
+falha.
+Use long para os limites de chaves int .
+Comparações estritas também rejeitam duplicatas.
+34
+
+-- 34 of 44 --
+
+Prática aplicada
+Transforme os contratos em testes
+Defina entradas, saídas esperadas e casos de borda antes de implementar.
+Fácil
+Catálogo
+Armazene códigos sem
+repetição. Verifique a
+rejeição de duplicatas e a
+busca de códigos ausentes.
+Médio
+Equipamentos
+Remova nós sem perder
+descendentes. Cubra folha,
+um filho e dois filhos.
+Médio
+Caminho com meta
+Decida se existe um caminho
+da raiz até uma folha cuja
+soma seja igual à meta.
+Em árvores gerais, conecte nós por identificadores; não deduza a forma pelos valores.
+
+-- 35 of 44 --
+
+Depuração · investigação
+Associe cada sintoma à regra que pode falhar
+Sintoma 	O que investigar
+A raiz mudou? 	Guarde o retorno: raiz = remover(raiz, valor) .
+O percurso mudou? 	Confira a posição da visita em relação às chamadas da esquerda e da
+direita.
+A busca falhou? 	Verifique a ABB inteira, incluindo os limites impostos pelos ancestrais.
+A altura parece errada? 	Conte arestas. Uma folha tem altura 0; uma árvore vazia tem altura −1.
+Teste vazio, unitário, duplicata, chave ausente e cadeia. Na remoção com dois filhos, inclua um sucessor com filho direito.
+36
+
+-- 36 of 44 --
+
+Prática aplicada · catálogo de equipamentos
+Encontrar um código sem percorrer tudo
+Um laboratório guarda milhares de equipamentos. Cada item tem um código único e uma descrição.
+Entrada
+Um código, como 5842.
+Desafio
+Localizar o item sem examinar
+todos.
+Saída
+A descrição do equipamento
+encontrado.
+Vamos construir a solução em Java, com nós e referências próprias.
+37
+
+-- 37 of 44 --
+
+Prática aplicada · o problema
+No vetor desordenado, a busca pode visitar todos
+Sem ordenação, cada código precisa ser comparado até encontrar o alvo ou chegar ao fim.
+0 	1 	2 	3 	4 	5 	6 	7
+12 	85 	24 	41 	63 	90 	07 	58
+Buscando 58 no último lugar: 8 comparações. Com n itens, o pior caso é n.
+Busca linear em um vetor
+for (int i = 0; i < codigos.length;
+i++) {
+if (codigos[i] == alvo) return
+i;
+}
+return -1;
+É simples, mas o custo cresce junto com o catálogo.
+38
+
+-- 38 of 44 --
+
+Prática aplicada · a ideia
+Uma comparação escolhe um lado
+50
+/ \
+30 	70
+/ \ / \
+20 40 60 80
+Regra da ABB
+Menores ficam à esquerda; maiores, à direita.
+Em uma árvore equilibrada, cada decisão descarta
+aproximadamente metade dos candidatos.
+Caminho para 60: 50 → 70 → 60. Três comparações.
+Uma ABB simples pode ficar torta. O custo real depende da altura h, não há garantia de metade sem equilíbrio.
+39
+
+-- 39 of 44 --
+
+Java · modelagem
+Cada nó guarda o item e dois caminhos
+Dados mínimos do catálogo
+class No {
+int codigo;
+String descricao;
+No esq, dir;
+No(int codigo, String descricao) {
+this.codigo = codigo;
+this.descricao = descricao;
+}
+}
+class Catalogo {
+No raiz;
+}
+Um nó de exemplo
+esq
+← No
+50
+Microscópio
+dir
+No →
+Cada referência aponta para outro nó ou para null .
+O catálogo começa com raiz == null .
+40
+
+-- 40 of 44 --
+
+Java · inserir
+Compare e desça até uma referência vazia
+Inserção recursiva na ABB
+raiz = inserir(raiz, codigo, descricao);
+No inserir(No atual, int codigo,
+String descricao) {
+if (atual == null)
+return new No(codigo, descricao);
+if (codigo < atual.codigo)
+atual.esq = inserir(atual.esq,
+codigo,
+descricao);
+else if (codigo > atual.codigo)
+atual.dir = inserir(atual.dir,
+codigo,
+descricao);
+return atual;
+}
+Inserindo 50, 30, 70, 20 e 40
+50 vira raiz; 30 e 70 ocupam lados opostos. 20 e 40
+descem a partir de 30.
+50
+/ \
+30 	70
+/ \
+20 40
+Código repetido não cria outro nó.
+41
+
+-- 41 of 44 --
+
+Java · buscar
+A busca visita só o caminho escolhido
+Retorne o nó ou null
+No buscar(No atual, int codigo) {
+if (atual == null ||
+atual.codigo == codigo)
+return atual;
+if (codigo < atual.codigo)
+return buscar(atual.esq, codigo);
+return buscar(atual.dir, codigo);
+}
+Exemplo de chamada: buscar(raiz, 40) .
+Alvo: 40
+50
+/ \
+30 	70
+/ \
+20 40
+50 → 30 → 40
+40 é menor que 50, maior que 30 e igual a 40.
+Os outros ramos não são visitados.
+42
+
+-- 42 of 44 --
+
+Java · listar em ordem
+O percurso em ordem produz códigos crescentes
+Esquerda, nó, direita
+void listarEmOrdem(No atual) {
+if (atual == null) return;
+listarEmOrdem(atual.esq);
+System.out.println(atual.codigo
++ " - " +
+atual.descricao);
+listarEmOrdem(atual.dir);
+}
+Ordem das visitas
+50 (4)
+/ 	\
+30 (2) 	70 (5)
+/ \
+20 (1) 40 (3)
+20, 30, 40, 50, 70
+A ordem crescente depende da regra da ABB.
+43
+
+-- 43 of 44 --
+
+Prática aplicada · escolha da estrutura
+Vetor custa O(n); árvore custa O(h)
+Estrutura 	Busca 	O que determina o custo?
+Vetor desordenado 	O(n) 	No pior caso, compara cada item.
+ABB 	O(h) 	h é a altura. Equilibrada: cerca de 	; em cadeia:
+.
+O(logn)
+O(n)
+Use árvore quando
+Há muitas buscas, inserções e necessidade de listar
+por código.
+Prefira vetor quando
+O catálogo é pequeno, muda pouco e a busca é rara.
+Uma ABB simples não se equilibra sozinha. A forma dos dados também importa.
+44
+
+-- 44 of 44 --
+
